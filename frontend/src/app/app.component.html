@@ -1,0 +1,352 @@
+
+<div class="app-shell">
+ <aside class="sidebar">
+  <div class="brand"><span class="brand-mark">R</span><div><strong>RetailFlow</strong><small>ORDER ADMIN</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-link" [class.active]="tab==='dashboard'" (click)="setTab('dashboard')">▦ <span>Overview</span></button>
+  <button class="nav-link" [class.active]="tab==='categories'" (click)="setTab('categories')">▤ <span>Categories</span></button>
+  <button class="nav-link" [class.active]="tab==='products'" (click)="setTab('products')">▣ <span>Products</span></button>
+  <button class="nav-link" [class.active]="tab==='customers'" (click)="setTab('customers')">♙ <span>Customers</span></button>
+  <button class="nav-link" [class.active]="tab==='orders'" (click)="setTab('orders')">▧ <span>Orders</span></button>
+  <div class="sidebar-bottom"><div class="avatar">A</div><div><strong>Admin Workspace</strong><small>Retail operations</small></div></div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div>
+    <div class="eyebrow">RETAIL OPERATIONS / {{tab | uppercase}}</div>
+    <h1>{{tab==='dashboard'?'Operations overview':tab==='categories'?'Product categories':tab==='products'?'Product catalogue':tab==='customers'?'Customer directory':tab==='orders'?'Order management':tab==='create-order'?'Create a new order':tab==='edit-order'?'Edit order':'Manage '+tab.replace('-form','')}}</h1>
+   </div>
+   <button class="btn btn-light refresh-btn" (click)="refresh()">↻ Refresh data</button>
+  </header>
+
+  <div class="content">
+   <div *ngIf="error" class="alert alert-danger">{{error}}</div>
+   <div *ngIf="notice" class="alert alert-success">{{notice}}</div>
+
+   <!-- DASHBOARD -->
+   <div *ngIf="tab==='dashboard'">
+
+    <div class="welcome">
+     <div>
+      <span class="welcome-tag">LIVE STORE SUMMARY</span>
+      <h2>Good work starts with a clear view.</h2>
+      <p>Monitor your catalogue, customers and order activity from one place.</p>
+     </div>
+     <div class="welcome-icon">▦</div>
+    </div>
+
+    <!-- MAIN STATISTICS -->
+    <div class="stats-grid">
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Total products</span><span class="stat-icon blue">▣</span></div>
+      <strong>{{dashboardSummary.totalProducts}}</strong>
+      <small>Across {{categories.length}} categories</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Customers</span><span class="stat-icon purple">♙</span></div>
+      <strong>{{customers.length}}</strong>
+      <small>Registered customer records</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Total orders</span><span class="stat-icon orange">▧</span></div>
+      <strong>{{dashboardSummary.totalOrders}}</strong>
+      <small>All recorded orders</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Total sales</span><span class="stat-icon green">₹</span></div>
+      <strong>{{money(totalSales)}}</strong>
+      <small>Confirmed and fulfilled orders</small>
+     </div>
+
+    </div>
+
+    <!-- ORDER STATUS STATISTICS -->
+    <div class="section-heading">
+     <div>
+      <h3>Order performance</h3>
+      <p>Current breakdown of your order activity</p>
+     </div>
+    </div>
+
+    <div class="stats-grid">
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Pending orders</span><span class="stat-icon orange">◷</span></div>
+      <strong>{{dashboardSummary.pendingOrders}}</strong>
+      <small>Awaiting confirmation</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Confirmed orders</span><span class="stat-icon blue">✓</span></div>
+      <strong>{{dashboardSummary.confirmedOrders}}</strong>
+      <small>Successfully confirmed</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Fulfilled orders</span><span class="stat-icon green">✔</span></div>
+      <strong>{{dashboardSummary.fulfilledOrders}}</strong>
+      <small>Completed orders</small>
+     </div>
+
+     <div class="stat-card">
+      <div class="stat-top"><span>Cancelled orders</span><span class="stat-icon purple">✕</span></div>
+      <strong>{{dashboardSummary.cancelledOrders}}</strong>
+      <small>Cancelled transactions</small>
+     </div>
+
+    </div>
+
+    <!-- MONTHLY SALES CHART -->
+    <div class="section-heading">
+     <div>
+      <h3>Monthly sales performance</h3>
+      <p>Sales generated over the last six months</p>
+     </div>
+     <span class="status confirmed">LIVE DATA</span>
+    </div>
+
+    <div class="panel" style="padding:24px;">
+
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+      <div>
+       <small style="color:#718096;">TOTAL CONFIRMED SALES</small>
+       <h2 style="margin:5px 0 0;font-weight:700;">{{money(totalSales)}}</h2>
+      </div>
+      <span style="font-size:13px;color:#718096;">Last 6 months</span>
+     </div>
+
+     <div *ngIf="monthlySales.length > 0"
+          style="display:flex;align-items:flex-end;gap:12px;height:245px;border-bottom:1px solid #e5e7eb;padding:10px 4px 0;">
+
+      <div *ngFor="let item of monthlySales"
+           style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
+
+       <div style="font-size:11px;font-weight:600;color:#475569;margin-bottom:8px;text-align:center;white-space:nowrap;">
+        {{money(item.sales)}}
+       </div>
+
+       <div style="width:65%;max-width:65px;min-width:12px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#60a5fa,#2563eb);transition:height .3s ease;"
+            [style.height.%]="barHeight(item.sales)"
+            [title]="item.month + ': ' + money(item.sales)">
+       </div>
+
+       <div style="font-size:12px;font-weight:600;color:#64748b;margin-top:10px;text-align:center;">
+        {{item.month}}
+       </div>
+
+      </div>
+     </div>
+
+     <div *ngIf="!monthlySales.length" class="empty">
+      Monthly sales information is not available yet.
+     </div>
+
+     <p style="font-size:12px;color:#718096;margin:18px 0 0;">
+      Only confirmed and fulfilled orders are included. Draft and cancelled orders are excluded.
+     </p>
+
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <div class="section-heading">
+     <div>
+      <h3>Recent orders</h3>
+      <p>Latest activity across your store</p>
+     </div>
+     <button class="btn btn-primary" (click)="setTab('create-order')">＋ Create order</button>
+    </div>
+
+    <div class="panel">
+     <div class="table-responsive">
+      <table class="table align-middle">
+       <thead>
+        <tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>STATUS</th><th class="text-end">TOTAL</th></tr>
+       </thead>
+       <tbody>
+        <tr *ngFor="let o of orders.slice().reverse().slice(0,5)">
+         <td class="fw-semibold">{{o.orderNumber}}</td>
+         <td>{{o.customer?.fullName}}</td>
+         <td>{{o.orderDate | date:'mediumDate'}}</td>
+         <td><span class="status" [ngClass]="o.orderStatus.toLowerCase()">{{o.orderStatus}}</span></td>
+         <td class="text-end fw-semibold">{{money(o.grandTotal)}}</td>
+        </tr>
+        <tr *ngIf="!orders.length"><td colspan="5" class="empty">No orders yet. Create your first order.</td></tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+
+   </div>
+
+   <!-- LIST PAGES -->
+   <div *ngIf="tab==='categories'||tab==='products'||tab==='customers'||tab==='orders'">
+    <div class="toolbar">
+     <input class="form-control search" [(ngModel)]="search" placeholder="Search records...">
+     <div class="toolbar-actions">
+      <button *ngIf="tab==='categories'" class="btn btn-primary" (click)="resetForms();setTab('category-form')">＋ Add category</button>
+      <button *ngIf="tab==='products'" class="btn btn-primary" (click)="resetForms();setTab('product-form')">＋ Add product</button>
+      <button *ngIf="tab==='customers'" class="btn btn-primary" (click)="resetForms();setTab('customer-form')">＋ Add customer</button>
+      <button *ngIf="tab==='orders'" class="btn btn-primary" (click)="resetForms();setTab('create-order')">＋ Create order</button>
+     </div>
+    </div>
+
+    <div class="panel table-responsive" *ngIf="tab==='categories'">
+     <table class="table align-middle">
+      <thead><tr><th>NAME</th><th>DESCRIPTION</th><th>STATUS</th><th class="text-end">ACTIONS</th></tr></thead>
+      <tbody>
+       <tr *ngFor="let x of filteredCategories">
+        <td class="fw-semibold">{{x.categoryName}}</td><td>{{x.description}}</td><td><span class="status confirmed">{{x.active?'ACTIVE':'INACTIVE'}}</span></td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-secondary me-2" (click)="editCategory(x)">Edit</button><button class="btn btn-sm btn-outline-danger" (click)="deleteCategory(x.categoryId)">Delete</button></td>
+       </tr>
+       <tr *ngIf="!filteredCategories.length"><td colspan="4" class="empty">No categories found.</td></tr>
+      </tbody>
+     </table>
+    </div>
+
+    <div class="panel table-responsive" *ngIf="tab==='products'">
+     <table class="table align-middle">
+      <thead><tr><th>PRODUCT</th><th>SKU</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th class="text-end">ACTIONS</th></tr></thead>
+      <tbody>
+       <tr *ngFor="let x of filteredProducts">
+        <td class="fw-semibold">{{x.productName}}</td><td>{{x.sku}}</td><td>{{categoryName(x.category?.categoryId)}}</td><td>{{money(x.unitPrice)}}</td>
+        <td><span [class.text-danger]="x.stockQuantity<10">{{x.stockQuantity}}</span></td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-secondary me-2" (click)="editProduct(x)">Edit</button><button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(x.productId)">Delete</button></td>
+       </tr>
+       <tr *ngIf="!filteredProducts.length"><td colspan="6" class="empty">No products found.</td></tr>
+      </tbody>
+     </table>
+    </div>
+
+    <div class="panel table-responsive" *ngIf="tab==='customers'">
+     <table class="table align-middle">
+      <thead><tr><th>CUSTOMER</th><th>CODE</th><th>EMAIL</th><th>PHONE</th><th class="text-end">ACTIONS</th></tr></thead>
+      <tbody>
+       <tr *ngFor="let x of filteredCustomers">
+        <td class="fw-semibold">{{x.fullName}}</td><td>{{x.customerCode}}</td><td>{{x.email}}</td><td>{{x.phone}}</td>
+        <td class="text-end"><button class="btn btn-sm btn-outline-secondary me-2" (click)="editCustomer(x)">Edit</button><button class="btn btn-sm btn-outline-danger" (click)="deleteCustomer(x.customerId)">Delete</button></td>
+       </tr>
+       <tr *ngIf="!filteredCustomers.length"><td colspan="5" class="empty">No customers found.</td></tr>
+      </tbody>
+     </table>
+    </div>
+
+    <div class="panel table-responsive" *ngIf="tab==='orders'">
+     <table class="table align-middle">
+      <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>ITEMS</th><th>STATUS</th><th class="text-end">TOTAL</th><th>ACTION</th></tr></thead>
+      <tbody>
+       <tr *ngFor="let o of filteredOrders">
+        <td class="fw-semibold">{{o.orderNumber}}</td>
+        <td>{{o.customer?.fullName}}</td>
+        <td>{{o.orderDate | date:'mediumDate'}}</td>
+        <td>{{o.items?.length||0}}</td>
+        <td><span class="status" [ngClass]="o.orderStatus.toLowerCase()">{{o.orderStatus}}</span></td>
+        <td class="text-end fw-semibold">{{money(o.grandTotal)}}</td>
+        <td class="d-flex align-items-center gap-2">
+         <button *ngIf="o.orderStatus==='DRAFT'" class="btn btn-sm btn-outline-primary" (click)="editOrder(o)">Edit</button>
+         <select class="form-select form-select-sm status-select" [ngModel]="o.orderStatus" (ngModelChange)="changeStatus(o,$event)" [name]="'status'+o.orderId">
+          <option value="DRAFT">DRAFT</option>
+          <option value="CONFIRMED">CONFIRMED</option>
+          <option value="FULFILLED">FULFILLED</option>
+          <option value="CANCELLED">CANCELLED</option>
+         </select>
+        </td>
+       </tr>
+       <tr *ngIf="!filteredOrders.length"><td colspan="7" class="empty">No orders found.</td></tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+
+   <!-- FORMS -->
+   <div *ngIf="tab==='category-form'||tab==='product-form'||tab==='customer-form'||tab==='create-order'||tab==='edit-order'" class="form-panel">
+    <div class="form-title">
+     <div>
+      <h3>{{editingOrderId!==null?'Edit order':editingId?'Update':'Create'}} {{tab==='category-form'?'category':tab==='product-form'?'product':tab==='customer-form'?'customer':'order'}}</h3>
+      <p>Enter the details below and save your changes.</p>
+     </div>
+     <button class="btn btn-light" (click)="cancelEdit()">✕ Close</button>
+    </div>
+
+    <form *ngIf="tab==='category-form'" (ngSubmit)="saveCategory()" #f="ngForm">
+     <div class="row g-3">
+      <div class="col-md-6"><label>Category name *</label><input class="form-control" name="categoryName" [(ngModel)]="categoryForm.categoryName" required></div>
+      <div class="col-md-6"><label>Description</label><input class="form-control" name="description" [(ngModel)]="categoryForm.description"></div>
+     </div>
+     <div class="form-footer"><button type="button" class="btn btn-light" (click)="cancelEdit()">Cancel</button><button class="btn btn-primary" [disabled]="f.invalid">Save category</button></div>
+    </form>
+
+    <form *ngIf="tab==='product-form'" (ngSubmit)="saveProduct()" #f="ngForm">
+     <div class="row g-3">
+      <div class="col-md-6"><label>SKU *</label><input class="form-control" name="sku" [(ngModel)]="productForm.sku" required></div>
+      <div class="col-md-6"><label>Product name *</label><input class="form-control" name="productName" [(ngModel)]="productForm.productName" required></div>
+      <div class="col-md-6"><label>Category *</label><select class="form-select" name="categoryId" [(ngModel)]="productForm.categoryId" required><option value="">Select category</option><option *ngFor="let c of categories" [value]="c.categoryId">{{c.categoryName}}</option></select></div>
+      <div class="col-md-3"><label>Unit price (₹) *</label><input type="number" min="0" step=".01" class="form-control" name="unitPrice" [(ngModel)]="productForm.unitPrice" required></div>
+      <div class="col-md-3"><label>Stock quantity *</label><input type="number" min="0" class="form-control" name="stockQuantity" [(ngModel)]="productForm.stockQuantity" required></div>
+      <div class="col-12"><label>Description</label><textarea class="form-control" rows="2" name="description" [(ngModel)]="productForm.description"></textarea></div>
+     </div>
+     <div class="form-footer"><button type="button" class="btn btn-light" (click)="cancelEdit()">Cancel</button><button class="btn btn-primary" [disabled]="f.invalid">Save product</button></div>
+    </form>
+
+    <form *ngIf="tab==='customer-form'" (ngSubmit)="saveCustomer()" #f="ngForm">
+     <div class="row g-3">
+      <div class="col-md-6"><label>Customer code *</label><input class="form-control" name="customerCode" [(ngModel)]="customerForm.customerCode" required></div>
+      <div class="col-md-6"><label>Full name *</label><input class="form-control" name="fullName" [(ngModel)]="customerForm.fullName" required></div>
+      <div class="col-md-6"><label>Email</label><input type="email" class="form-control" name="email" [(ngModel)]="customerForm.email"></div>
+      <div class="col-md-6"><label>Phone</label><input class="form-control" name="phone" [(ngModel)]="customerForm.phone"></div>
+      <div class="col-md-6"><label>Billing address</label><input class="form-control" name="billingAddress" [(ngModel)]="customerForm.billingAddress"></div>
+      <div class="col-md-6"><label>Shipping address</label><input class="form-control" name="shippingAddress" [(ngModel)]="customerForm.shippingAddress"></div>
+     </div>
+     <div class="form-footer"><button type="button" class="btn btn-light" (click)="cancelEdit()">Cancel</button><button class="btn btn-primary" [disabled]="f.invalid">Save customer</button></div>
+    </form>
+
+    <form *ngIf="tab==='create-order'" (ngSubmit)="createOrder()" #f="ngForm">
+     <div class="row g-3">
+      <div class="col-md-6"><label>Customer *</label><select class="form-select" name="customerId" [(ngModel)]="orderForm.customerId" required><option value="">Select customer</option><option *ngFor="let c of customers" [value]="c.customerId">{{c.fullName}} ({{c.customerCode}})</option></select></div>
+     </div>
+     <div class="line-heading"><strong>Order items</strong><button type="button" class="btn btn-sm btn-outline-primary" (click)="addLine()">＋ Add product row</button></div>
+     <div *ngFor="let line of orderForm.lines;let i=index" class="row g-3 align-items-end item-line">
+      <div class="col-md-7"><label>Product *</label><select class="form-select" [name]="'product'+i" [(ngModel)]="line.productId" required><option value="">Select product</option><option *ngFor="let p of products" [value]="p.productId">{{p.productName}} — {{money(p.unitPrice)}} (Stock: {{p.stockQuantity}})</option></select></div>
+      <div class="col-md-3"><label>Quantity *</label><input type="number" min="1" class="form-control" [name]="'quantity'+i" [(ngModel)]="line.quantity" required></div>
+      <div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100" (click)="removeLine(i)" [disabled]="orderForm.lines.length===1">Remove</button></div>
+     </div>
+     <p class="helper">The backend calculates item totals, 5% tax and the grand total. Stock is checked when the order is confirmed.</p>
+     <div class="form-footer"><button type="button" class="btn btn-light" (click)="cancelEdit()">Cancel</button><button class="btn btn-primary" [disabled]="f.invalid">Create order</button></div>
+    </form>
+
+    <form *ngIf="tab==='edit-order'" (ngSubmit)="saveOrderChanges()" #f="ngForm">
+     <div class="line-heading">
+      <strong>Order items</strong>
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="addEditLine()">＋ Add product</button>
+     </div>
+     <div *ngFor="let line of editingOrderLines;let i=index" class="row g-3 align-items-end item-line">
+      <div class="col-md-7">
+       <label>Product *</label>
+       <select class="form-select" [name]="'editProduct'+i" [(ngModel)]="line.productId" required>
+        <option value="">Select product</option>
+        <option *ngFor="let p of products" [value]="p.productId">{{p.productName}} — {{money(p.unitPrice)}} (Stock: {{p.stockQuantity}})</option>
+       </select>
+      </div>
+      <div class="col-md-3">
+       <label>Quantity *</label>
+       <input type="number" min="1" class="form-control" [name]="'editQuantity'+i" [(ngModel)]="line.quantity" required>
+      </div>
+      <div class="col-md-2">
+       <button type="button" class="btn btn-outline-danger w-100" (click)="removeEditLine(i)">Remove</button>
+      </div>
+     </div>
+     <p class="helper">The backend recalculates item totals, 5% tax and grand total when you save. Only DRAFT orders can be edited.</p>
+     <div class="form-footer">
+      <button type="button" class="btn btn-light" (click)="cancelEdit()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="f.invalid || savingOrder || editingOrderLines.length===0">{{savingOrder?'Saving...':'Save changes'}}</button>
+     </div>
+    </form>
+   </div>
+
+  </div>
+ </main>
+</div>
